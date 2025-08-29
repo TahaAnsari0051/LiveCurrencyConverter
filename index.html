@@ -1,0 +1,104 @@
+<html>
+<head>
+    <title>Live Currency Converter</title>
+    <style>
+        *{font-size:40px;text-align:center;font-family:Calibri;color:#603F26;font-style:italic;}
+        body{background-color:lightpink;}
+        input[type=radio]{width:2%; height:0.5em;}
+        .btn{width:250px;border-radius:30px;}
+        .btn:hover{background-color:#987070;color:white;}
+	#amt,#msg{border-radius:30px;}
+    </style>
+</head>
+<body>
+    <h1>Live Currency Converter</h1>
+    <form>
+        <input type="number"  step="0.01"  id="amt"  placeholder="Enter Amount"/>
+        <br/><br/>
+        <input type="radio"  name="f"  id="usd"/> USD
+        <input type="radio"  name="f"  id="er"/> EURO
+        <input type="radio"  name="f"  id="gbp"/> GBP
+    </form>
+    <form onsubmit="convert(event)">
+	    <input type="submit"  value="Convert"  class="btn"/>
+    </form>
+        <input type="text" id="msg" readonly placeholder="Converted Amount in RS." />
+
+    <script>
+        function convert(event)
+        {
+            event.preventDefault();
+            let amt=document.getElementById("amt");
+            let usd=document.getElementById("usd");
+            let er=document.getElementById("er");
+            let gbp=document.getElementById("gbp");
+            let msg=document.getElementById("msg");
+
+            if (amt.value==="")
+            {
+                alert("Enter a valid number");
+                amt.value="";
+                msg.value="";
+                amt.focus();
+                return;
+            }
+
+            if(usd.checked)
+            {
+                let url1="https://api.exchangerate-api.com/v4/latest/USD";
+                fetch(url1)
+                .then(res=>res.json())
+                .then(data=>{
+                let DOLLAR=data["rates"]["INR"];
+                let aid=parseFloat(amt.value);
+                let air=aid*DOLLAR;
+                msg.value="RS. " + air.toFixed(2); 
+                })
+                .catch(err=>{
+                    console.log("issues"+ err);
+                });
+            }
+
+            else if(er.checked)
+            {
+                let url2 = "https://api.exchangerate-api.com/v4/latest/EUR";
+                fetch(url2)
+                .then(res => res.json())
+                .then(data => {
+                    let EURO = data["rates"]["INR"];
+                    let aid = parseFloat(amt.value);
+                    let air = aid*EURO;
+                    msg.value = "RS. " + air.toFixed(2); 
+                })
+                .catch(err => {
+                    console.log("issues " + err);
+                    msg.value = "Error fetching exchange rate.";
+                });
+            }
+
+            else if(gbp.checked)
+            {
+                let url3 = "https://api.exchangerate-api.com/v4/latest/GBP";
+                fetch(url3)
+                .then(res => res.json())
+                .then(data => {
+                    let POUND = data["rates"]["INR"];
+                    let aid = parseFloat(amt.value);
+                    let air = aid * POUND;
+                    msg.value = "RS. " + air.toFixed(2); 
+                })
+                .catch(err => {
+                    console.log("issues " + err);
+                    msg.value = "Error fetching exchange rate.";
+                });
+            }
+
+            else
+            {
+                alert("Please select a currency");
+                msg.value="";
+            }
+        }
+    </script> 
+</body>
+</html>
